@@ -41,6 +41,9 @@ func main() {
 	// S3 bucket path to write backup to
 	backupS3Path := os.Getenv("BACKUP_PATH")
 
+	// Monthly backup goes into another path too
+	backupS3PathMonthly := os.Getenv("MONTHLY_BACKUP_PATH")
+
 	// Name of database to back up
 	dbName := os.Getenv("BACKUP_DB")
 
@@ -73,6 +76,11 @@ func main() {
 
 	if len(backupS3Path) <= 0 {
 		log.Fatalln("BACKUP_PATH must be set to the path within the s3 bucket to write to")
+		return
+	}
+
+	if len(backupS3PathMonthly) <= 0 {
+		log.Fatalln("BACMONTHLY_BACKUP_PATHKUP_PATH must be set to the path within the s3 bucket to write to")
 		return
 	}
 
@@ -118,6 +126,18 @@ func main() {
 		if err != nil {
 			log.Printf("Error: %v\n", err)
 			errCount++
+		}
+
+		// If this is the first of the month, do a backup to another location too
+		if time.Now().Day() == 1 {
+			fmt.Println("First of the month - special backup time. Waiting a few minutes before backup...")
+			time.Sleep(time.Duration(5) * time.Minute)
+
+			err = mongobackup.BackupDB(dbName, backupBucket, backupS3PathMonthly, true, svcs)
+			if err != nil {
+				log.Printf("Error: %v\n", err)
+				errCount++
+			}
 		}
 
 		if intervalSec == 0 {
