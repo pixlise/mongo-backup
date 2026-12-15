@@ -7,13 +7,13 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pixlise/core/v4/api/services"
-	"github.com/pixlise/core/v4/core/awsutil"
-	"github.com/pixlise/core/v4/core/fileaccess"
-	"github.com/pixlise/core/v4/core/logger"
-	"github.com/pixlise/core/v4/core/mongoDBConnection"
-	"github.com/pixlise/core/v4/core/mongobackup"
-	"github.com/pixlise/core/v4/core/timestamper"
+	"github.com/pixlise/core/v5/api/services"
+	"github.com/pixlise/core/v5/core/awsutil"
+	"github.com/pixlise/core/v5/core/fileaccess"
+	"github.com/pixlise/core/v5/core/logger"
+	"github.com/pixlise/core/v5/core/mongoDBConnection"
+	"github.com/pixlise/core/v5/core/mongobackup"
+	"github.com/pixlise/core/v5/core/timestamper"
 )
 
 // Run this to do periodic mongo backups. Dumps and zips the DB and uploads it to an S3 location.
