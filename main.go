@@ -20,6 +20,8 @@ import (
 // Provide command line arguments to control operation
 
 func main() {
+	fmt.Println("PIXLISE MongoDB backup tool v1")
+
 	// First backup will run this many seconds after starting this process
 	startupSecStr := os.Getenv("STARTUP_SEC")
 
@@ -34,6 +36,9 @@ func main() {
 
 	// Mongo DB Password
 	mongoPassword := os.Getenv("DB_PASSWORD")
+
+	// Where to write backup files to locally before uploading them
+	localBackupPath := os.Getenv("LOCAL_BACKUP_PATH")
 
 	// S3 bucket to write backup to
 	backupBucket := os.Getenv("BACKUP_BUCKET")
@@ -74,13 +79,18 @@ func main() {
 		return
 	}
 
+	if len(localBackupPath) <= 0 {
+		log.Fatalln("LOCAL_BACKUP_PATH must be set to the path to create files in when doing a backup (before they are uploaded to S3 and deleted)")
+		return
+	}
+
 	if len(backupS3Path) <= 0 {
 		log.Fatalln("BACKUP_PATH must be set to the path within the s3 bucket to write to")
 		return
 	}
 
 	if len(backupS3PathMonthly) <= 0 {
-		log.Fatalln("BACMONTHLY_BACKUP_PATHKUP_PATH must be set to the path within the s3 bucket to write to")
+		log.Fatalln("MONTHLY_BACKUP_PATH must be set to the path within the s3 bucket to write to")
 		return
 	}
 
@@ -119,6 +129,13 @@ func main() {
 	fmt.Printf("Waiting %v seconds to start...\n", startupSec)
 	time.Sleep(time.Duration(startupSec) * time.Second)
 
+	err = os.Chdir(localBackupPath)
+	if err != nil {
+		log.Fatalf("Failed to switch to local backup path: \"%v\". Error: %v", localBackupPath, err)
+	} else {
+		fmt.Printf("Changed to local directory where backups will be created: \"%v\"", localBackupPath)
+	}
+
 	errCount := 0
 	for {
 		fmt.Printf("Running backup...\n")
@@ -138,6 +155,8 @@ func main() {
 				log.Printf("Error: %v\n", err)
 				errCount++
 			}
+		} else {
+			fmt.Println("Not first of the month - monthly backup skipped")
 		}
 
 		if intervalSec == 0 {

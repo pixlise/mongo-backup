@@ -1,1 +1,1 @@
-Simple command line tool that can do a mongodump, zip the files, and write them to S3. See source for arguments.
+Simple command line tool that can runs indefinitely and at regular intervals will do a mongodump, zip the files, and write them to S3. See source for arguments. Does regular and monthly backups. Arguments can configure where it writes locally so we don't run out of space.
