@@ -20,7 +20,7 @@ import (
 // Provide command line arguments to control operation
 
 func main() {
-	fmt.Println("PIXLISE MongoDB backup tool v1")
+	fmt.Println("PIXLISE MongoDB backup tool v1.1")
 
 	// First backup will run this many seconds after starting this process
 	startupSecStr := os.Getenv("STARTUP_SEC")
@@ -133,7 +133,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to switch to local backup path: \"%v\". Error: %v", localBackupPath, err)
 	} else {
-		fmt.Printf("Changed to local directory where backups will be created: \"%v\"", localBackupPath)
+		fmt.Printf("Changed to local directory where backups will be created: \"%v\"\n", localBackupPath)
 	}
 
 	errCount := 0
